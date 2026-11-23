@@ -1,0 +1,71 @@
+{
+    "dataset": "Kaggle LTE Anomaly Detection",
+    "total_records": 36904,
+    "training_records": 29523,
+    "testing_records": 7381,
+    "features": [
+        "PRBUsageUL",
+        "PRBUsageDL",
+        "meanThr_DL",
+        "meanThr_UL",
+        "maxThr_DL",
+        "maxThr_UL",
+        "meanUE_DL",
+        "meanUE_UL",
+        "maxUE_DL",
+        "maxUE_UL",
+        "maxUE_UL+DL"
+    ],
+    "models": {
+        "Logistic Regression": {
+            "accuracy": 0.6108928329494648,
+            "precision": 0.38189533239038187,
+            "recall": 0.6627393225331369,
+            "f1_score": 0.48456568557071067,
+            "confusion_matrix": [
+                [
+                    3159,
+                    2185
+                ],
+                [
+                    687,
+                    1350
+                ]
+            ]
+        },
+        "Random Forest": {
+            "accuracy": 0.9498712911529603,
+            "precision": 0.9572133845309929,
+            "recall": 0.8566519391261659,
+            "f1_score": 0.9041450777202072,
+            "confusion_matrix": [
+                [
+                    5266,
+                    78
+                ],
+                [
+                    292,
+                    1745
+                ]
+            ]
+        },
+        "Isolation Forest": {
+            "accuracy": 0.5533125592738112,
+            "precision": 0.195357833655706,
+            "recall": 0.19833087874324987,
+            "f1_score": 0.19683313032886723,
+            "confusion_matrix": [
+                [
+                    3680,
+                    1664
+                ],
+                [
+                    1633,
+                    404
+                ]
+            ]
+        }
+    },
+    "best_supervised_model": "Random Forest",
+    "best_supervised_f1": 0.9041450777202072
+}
