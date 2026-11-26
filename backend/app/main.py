@@ -1,27 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.lte import router as lte_router
-from app.analyzer import analyze_logs
-from app.logs import generate_synthetic_logs
 from app.data import APPLICATIONS, build_inventory, build_metrics
-from app.analytics import router as analytics_router
 from app.ml import score_metrics
 
-app = FastAPI(
-    title="TelecomOps AI",
-    version="2.0.0",
-    description="LTE network anomaly detection and incident intelligence using machine learning."
-)
-
+app = FastAPI(title="TelecomOps AI API", version="1.0.0",
+              description="Synthetic telecom operations monitoring and anomaly detection demo.")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["*"], allow_credentials=False,
+    allow_methods=["*"], allow_headers=["*"],
 )
-app.include_router(lte_router)
-app.include_router(analytics_router)
 
 INVENTORY = build_inventory()
 SCORED = score_metrics(build_metrics())
@@ -107,43 +95,3 @@ def assistant(server_id: str):
         "checks": checks,
         "disclaimer": "Rule-based demo guidance based on synthetic telemetry; not a verified root cause."
     }
-
-
-@app.get("/api/logs")
-def get_logs(
-    server_id: str | None = None,
-    level: str | None = None
-):
-    logs = generate_synthetic_logs()
-
-    if server_id:
-        logs = [
-            log for log in logs
-            if log["server_id"] == server_id.upper()
-        ]
-
-    if level:
-        logs = [
-            log for log in logs
-            if log["level"] == level.upper()
-        ]
-
-    return {
-        "total": len(logs),
-        "logs": logs
-    }
-
-
-@app.get("/api/analyze")
-def get_incident_analysis(server_id: str | None = None):
-    logs = generate_synthetic_logs()
-
-    if server_id:
-        logs = [
-            log for log in logs
-            if log["server_id"] == server_id.upper()
-        ]
-
-    analysis = analyze_logs(logs)
-
-    return analysis

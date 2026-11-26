@@ -1,25 +1,22 @@
-
-# Python
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
-.env
-.env.*
-!.env.example
-
-# Frontend
+# Node dependencies
 node_modules/
 dist/
-build/
-.vite/
 
-# IDE and OS
-.vscode/
-.idea/
+# Python virtual environments
+.venv/
+venv/
+backend/.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+
+# Database files
+*.db
+
+# System files
 .DS_Store
-Thumbs.db
-
-# Logs
-*.log
