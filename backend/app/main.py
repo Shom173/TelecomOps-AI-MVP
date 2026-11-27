@@ -1,12 +1,14 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.data import APPLICATIONS, build_inventory, build_metrics
 from app.ml import score_metrics
 from app.lte import router as lte_router
+from app.analytics import router as analytics_router
 
 app = FastAPI(title="TelecomOps AI API", version="1.0.0",
               description="Synthetic telecom operations monitoring and anomaly detection demo.")
 app.include_router(lte_router)
+app.include_router(analytics_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -98,3 +100,4 @@ def assistant(server_id: str):
         "checks": checks,
         "disclaimer": "Rule-based demo guidance based on synthetic telemetry; not a verified root cause."
     }
+

@@ -1,9 +1,8 @@
-"""Add-on analytics endpoints for TelecomOps AI: KPI correlations and SHAP explanations."""
+﻿"""Add-on analytics endpoints for TelecomOps AI: KPI correlations and SHAP explanations."""
 from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import shap
 from fastapi import APIRouter, HTTPException, Query
 
 router = APIRouter(prefix="/api/lte/analytics", tags=["LTE Explainability"])
@@ -54,6 +53,7 @@ def explain_training_row(row_index: int = Query(0, ge=0)):
         raise HTTPException(status_code=500, detail=f"Model artifact not found: {MODEL_PATH}")
 
     try:
+        import shap
         model = joblib.load(MODEL_PATH)
         # The project artifact is expected to be the trained RandomForestClassifier.
         explainer = shap.TreeExplainer(model)
@@ -98,3 +98,6 @@ def explain_training_row(row_index: int = Query(0, ge=0)):
         raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Unable to calculate SHAP explanation: {exc}")
+
+
+
