@@ -332,3 +332,16 @@ Git is used for version control, while GitHub provides source code hosting and i
 ---
 
 **TelecomOps AI | Telecom Operations | Machine Learning | Anomaly Detection | FastAPI | React | Python**
+## Live Demo
+
+**Frontend:** https://telecom-ops-ai-mvp.vercel.app
+
+**Backend API:** https://telecomops-ai-mvp.onrender.com
+
+**API Documentation:** https://telecomops-ai-mvp.onrender.com/docs
+
+**Source Code:** https://github.com/Shom173/TelecomOps-AI-MVP
+
+The application demonstrates historical LTE network analytics, anomaly detection, machine-learning model evaluation, cell-level investigation, KPI correlation, and dataset-grounded operational assistance.
+
+> Note: This is a historical-data demonstration, not a live telecom network monitoring system.
