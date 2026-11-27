@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+﻿import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, AlertTriangle, BarChart3, BrainCircuit, CheckCircle2,
   ChevronRight, Clipboard, Copy, Database, Download, FileText, Gauge,
@@ -43,7 +43,6 @@ const NAV = [
   ["Anomaly Detection", ScanSearch],
   ["Incident Intelligence", AlertTriangle],
   ["KPI Correlation", BarChart3],
-  ["SHAP Explainability", BrainCircuit],
   ["AI Assistant", MessageCircle],
   ["Analysis Report", FileText]
 ];
@@ -99,9 +98,9 @@ function buildReport({ overview, models, incidents }) {
   const now = new Date().toLocaleString();
 
   const lines = [
-    "TELECOMOPS AI — DATASET-WIDE LTE ANALYSIS REPORT",
+    "TELECOMOPS AI â€” DATASET-WIDE LTE ANALYSIS REPORT",
     `Generated: ${now}`,
-    "Reporting period: Not available — source dataset contains time-of-day values but no calendar dates.",
+    "Reporting period: Not available â€” source dataset contains time-of-day values but no calendar dates.",
     "",
     "1. EXECUTIVE SUMMARY",
     `Total measurements: ${fmt(overview?.total_records)}`,
@@ -209,7 +208,7 @@ function answerAssistant(question, context) {
     "I can help investigate the loaded LTE dataset.",
     `Current scope: ${fmt(overview?.total_records)} historical measurements across ${fmt(overview?.total_cells)} cells; ${fmt(overview?.unusual_records)} are labelled unusual.`,
     `Best benchmark model: ${bestModel} (F1 ${f1}).`,
-    "Try asking: “Which cells have the highest unusual rates?”, “Explain model performance”, “What should I check for RCA?”, or “Explain my latest prediction”.",
+    "Try asking: â€œWhich cells have the highest unusual rates?â€, â€œExplain model performanceâ€, â€œWhat should I check for RCA?â€, or â€œExplain my latest predictionâ€.",
     "Note: this assistant currently uses grounded dataset rules and the existing ML prediction API. A connected large language model has not been configured yet."
   ].join("\n");
 }
@@ -265,10 +264,6 @@ export default function App() {
   const [reportReady, setReportReady] = useState(false);
   const [correlationData, setCorrelationData] = useState(null);
   const [correlationError, setCorrelationError] = useState("");
-  const [shapData, setShapData] = useState(null);
-  const [shapError, setShapError] = useState("");
-  const [shapRow, setShapRow] = useState("0");
-  const [shapLoading, setShapLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -300,20 +295,6 @@ export default function App() {
       .then(setCorrelationData)
       .catch(err => setCorrelationError(err.message));
   }, [tab, correlationData]);
-
-  async function loadShapExplanation() {
-    setShapLoading(true);
-    setShapError("");
-    try {
-      const result = await api(`/api/lte/analytics/shap?row_index=${encodeURIComponent(shapRow)}`);
-      setShapData(result);
-    } catch (err) {
-      setShapError(err.message);
-      setShapData(null);
-    } finally {
-      setShapLoading(false);
-    }
-  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -522,7 +503,7 @@ export default function App() {
             <div className="login-input-wrap"><KeyRound size={17} /><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} placeholder="Enter your password" /><button type="button" className="password-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
             <div className="login-options"><label className="remember-option"><input type="checkbox" checked={rememberUser} onChange={e => setRememberUser(e.target.checked)} /> Remember username</label><button type="button" className="forgot-link" onClick={() => setToast("Demo access uses the credentials shown below. No password reset is configured.")}>Forgot password?</button></div>
             {loginError && <div className="login-error" role="alert"><AlertTriangle size={15} />{loginError}</div>}
-            <button className="login-submit" type="submit" disabled={loginBusy}>{loginBusy ? <><span className="login-spinner" /> Signing you in…</> : <>Sign in to workspace <ChevronRight size={17} /></>}</button>
+            <button className="login-submit" type="submit" disabled={loginBusy}>{loginBusy ? <><span className="login-spinner" /> Signing you inâ€¦</> : <>Sign in to workspace <ChevronRight size={17} /></>}</button>
             <div className="login-divider"><span /> <small>DEMO ACCESS</small> <span /></div>
             <div className="demo-credentials"><div><small>USERNAME</small><b>demo_user_4821</b></div><div><small>PASSWORD</small><b>Glass@2026</b></div><button type="button" onClick={() => { setLoginUser("demo_user_4821"); setLoginPassword("Glass@2026"); setLoginError(""); }}>Use demo credentials</button></div>
             <p className="login-disclaimer">Prototype authentication only. Do not use real or sensitive credentials.</p>
@@ -533,7 +514,7 @@ export default function App() {
     );
   }
   if (loading && !overview) {
-    return <div className="loading"><span className="spinner" /> Loading TelecomOps AI intelligence…</div>;
+    return <div className="loading"><span className="spinner" /> Loading TelecomOps AI intelligenceâ€¦</div>;
   }
 
   return (
@@ -561,7 +542,7 @@ export default function App() {
         <header className="topbar">
           <div className="crumb"><button className="collapse-sidebar" onClick={() => setSidebarCollapsed(v => !v)} title="Toggle sidebar">{sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button>Workspace <span>/</span> <b>{tab}</b></div>
           <div className="top-actions">
-            <div className="header-search"><Search size={14} /><input value={globalSearch} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && globalSearch.trim()) { setTab(globalSearch.toLowerCase().includes("cell") ? "Cell Analytics" : globalSearch.toLowerCase().includes("model") ? "Model Intelligence" : globalSearch.toLowerCase().includes("incident") ? "Incident Intelligence" : globalSearch.toLowerCase().includes("assistant") ? "AI Assistant" : "Overview"); setCellSearch(globalSearch); setIncidentSearch(globalSearch); } }} placeholder="Search workspace…" /></div>
+            <div className="header-search"><Search size={14} /><input value={globalSearch} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && globalSearch.trim()) { setTab(globalSearch.toLowerCase().includes("cell") ? "Cell Analytics" : globalSearch.toLowerCase().includes("model") ? "Model Intelligence" : globalSearch.toLowerCase().includes("incident") ? "Incident Intelligence" : globalSearch.toLowerCase().includes("assistant") ? "AI Assistant" : "Overview"); setCellSearch(globalSearch); setIncidentSearch(globalSearch); } }} placeholder="Search workspaceâ€¦" /></div>
             <span className="data-pill"><i /> HISTORICAL DATA</span>
             <button
               className="theme-toggle"
@@ -574,7 +555,7 @@ export default function App() {
             </button>
             <div className="header-popover-wrap">
               <button className="icon-btn notification-trigger" onClick={() => { setNotificationsOpen(v => !v); setProfileOpen(false); }} title="Notifications"><Bell size={16} /><i /></button>
-              {notificationsOpen && <div className="header-popover"><b>Notifications</b><p><span className="notification-dot" /> Dataset connection available</p><p><span className="notification-dot muted-dot" /> Historical data only — no live alerts</p></div>}
+              {notificationsOpen && <div className="header-popover"><b>Notifications</b><p><span className="notification-dot" /> Dataset connection available</p><p><span className="notification-dot muted-dot" /> Historical data only â€” no live alerts</p></div>}
             </div>
             <button className="icon-btn" onClick={load} title="Refresh data" disabled={loading}><RefreshCw size={16} /></button>
             <div className="header-popover-wrap">
@@ -589,15 +570,15 @@ export default function App() {
 
           <div className="page-heading">
             <div>
-              <div className="eyebrow">TELECOM NETWORK ANALYTICS <span>•</span> LTE ANOMALY DETECTION</div>
+              <div className="eyebrow">TELECOM NETWORK ANALYTICS <span>â€¢</span> LTE ANOMALY DETECTION</div>
               <h1>{tab === "Overview" ? "Network overview" : tab}</h1>
               <p>Historical LTE measurements, machine-learning inference and evidence-led investigation.</p>
             </div>
-            <button className="refresh" onClick={load} disabled={loading}><RefreshCw size={15} /> {loading ? "Refreshing…" : "Refresh data"}</button>
+            <button className="refresh" onClick={load} disabled={loading}><RefreshCw size={15} /> {loading ? "Refreshingâ€¦" : "Refresh data"}</button>
           </div>
 
           {tab === "Overview" && overview && <>
-            <div className="notice"><Database size={15} /><span><b>Historical research dataset</b> — not live network telemetry. The source does not contain calendar dates.</span></div>
+            <div className="notice"><Database size={15} /><span><b>Historical research dataset</b> â€” not live network telemetry. The source does not contain calendar dates.</span></div>
             <div className="stat-grid">
               <Metric icon={Database} label="Total measurements" value={fmt(overview.total_records)} note="Historical LTE records" />
               <Metric icon={ShieldCheck} label="Normal measurements" value={fmt(overview.normal_records)} note={`${pct(overview.normal_percentage)} of dataset`} tone="green" />
@@ -630,7 +611,7 @@ export default function App() {
                 </div>
               </Panel>
               <Panel title="Model snapshot" subtitle="Best supervised model in the benchmark">
-                <div className="model-box"><div className="model-orb"><BrainCircuit size={21} /></div><div><small>SELECTED MODEL</small><h2>{models?.best_model || "—"}</h2></div></div>
+                <div className="model-box"><div className="model-orb"><BrainCircuit size={21} /></div><div><small>SELECTED MODEL</small><h2>{models?.best_model || "â€”"}</h2></div></div>
                 <div className="score-line"><span>F1 score</span><b>{pct(Number(models?.best_f1_score || 0) * 100)}</b></div>
                 <div className="score-track"><i style={{ width: `${Number(models?.best_f1_score || 0) * 100}%` }} /></div>
                 <p className="muted">Stratified random holdout benchmark. Future-time and unseen-cell performance have not been established.</p>
@@ -651,7 +632,7 @@ export default function App() {
               <Metric icon={Gauge} label="Unusual share" value={pct(overview?.unusual_percentage)} note="Overall labelled rate" tone="green" />
             </div>
             <Panel title="Cell performance explorer" subtitle="Search, sort and select a cell for investigation" action={
-              <input className="search" placeholder="Search cell…" value={cellSearch} onChange={event => setCellSearch(event.target.value)} />
+              <input className="search" placeholder="Search cellâ€¦" value={cellSearch} onChange={event => setCellSearch(event.target.value)} />
             }>
               <div className="toolbar-row">
                 <label className="inline-select">Sort by
@@ -662,7 +643,7 @@ export default function App() {
                   </select>
                 </label>
                 <button className="secondary" onClick={() => setSortDirection(old => old === "desc" ? "asc" : "desc")}>
-                  {sortDirection === "desc" ? "Highest first ↓" : "Lowest first ↑"}
+                  {sortDirection === "desc" ? "Highest first â†“" : "Lowest first â†‘"}
                 </button>
                 <button className="secondary" onClick={() => downloadCellCsv("cells")}><Download size={14} /> Export filtered CSV</button>
               </div>
@@ -687,7 +668,7 @@ export default function App() {
           {tab === "Model Intelligence" && <>
             <div className="notice"><BrainCircuit size={15} /><span>Benchmark results use a stratified random holdout split. They do not establish future-time or unseen-cell generalisation.</span></div>
             <div className="stat-grid compact">
-              <Metric icon={BrainCircuit} label="Best supervised model" value={models?.best_model || "—"} note="Selected by F1 score" tone="purple" />
+              <Metric icon={BrainCircuit} label="Best supervised model" value={models?.best_model || "â€”"} note="Selected by F1 score" tone="purple" />
               <Metric icon={Gauge} label="Best F1 score" value={pct(Number(models?.best_f1_score || 0) * 100)} note="Random holdout benchmark" tone="green" />
               <Metric icon={BarChart3} label="Models compared" value={fmt(modelRows.length)} note="Supervised and unsupervised" />
               <Metric icon={Database} label="Evaluation records" value={fmt(overview?.total_records)} note="Labelled LTE dataset" />
@@ -733,7 +714,7 @@ export default function App() {
                   </div>
                   <div className="form-actions">
                     <button type="button" className="secondary" onClick={() => { setForm(SAMPLE); setPrediction(null); setPredictError(""); }}>Reset sample</button>
-                    <button className="primary" disabled={predicting}>{predicting ? "Analysing…" : <><ScanSearch size={15} /> Run ML prediction</>}</button>
+                    <button className="primary" disabled={predicting}>{predicting ? "Analysingâ€¦" : <><ScanSearch size={15} /> Run ML prediction</>}</button>
                   </div>
                 </form>
                 {predictError && <div className="error inline-error">{predictError}</div>}
@@ -766,10 +747,10 @@ export default function App() {
               </div>
             }>
               <div className="incident-summary-grid">
-                <div className="incident-stat"><span>Cells analysed</span><strong>{incidents?.total_cells ?? "—"}</strong></div>
+                <div className="incident-stat"><span>Cells analysed</span><strong>{incidents?.total_cells ?? "â€”"}</strong></div>
                 <div className="incident-stat"><span>Unusual events</span><strong>{fmt(incidents?.total_unusual_events)}</strong></div>
-                <div className="incident-stat"><span>High-priority by current rule*</span><strong>{incidents?.high_priority_cells ?? "—"}</strong></div>
-                <div className="incident-stat"><span>Highest unusual rate</span><strong>{rankedIncidents.length ? pct(rankedIncidents[0].unusual_percentage) : "—"}</strong></div>
+                <div className="incident-stat"><span>High-priority by current rule*</span><strong>{incidents?.high_priority_cells ?? "â€”"}</strong></div>
+                <div className="incident-stat"><span>Highest unusual rate</span><strong>{rankedIncidents.length ? pct(rankedIncidents[0].unusual_percentage) : "â€”"}</strong></div>
               </div>
               {selectedCellData && (
                 <div className="cell-inspector">
@@ -782,7 +763,7 @@ export default function App() {
                     <div><span>Historical rate</span><b>{pct(selectedCellData.unusual_percentage)}</b></div>
                     <div><span>Total observations</span><b>{fmt(selectedCellData.total_records)}</b></div>
                   </div>
-                  <h4>Investigation hypotheses — not confirmed RCA</h4>
+                  <h4>Investigation hypotheses â€” not confirmed RCA</h4>
                   <ol>
                     <li>Compare PRB usage uplink/downlink against this cell's baseline.</li>
                     <li>Review mean and maximum throughput for degradation patterns.</li>
@@ -794,7 +775,7 @@ export default function App() {
               )}
               <div className="incident-toolbar">
                 <h3>Cell investigation ranking</h3>
-                <input className="search" placeholder="Search cell…" value={incidentSearch} onChange={event => setIncidentSearch(event.target.value)} />
+                <input className="search" placeholder="Search cellâ€¦" value={incidentSearch} onChange={event => setIncidentSearch(event.target.value)} />
               </div>
               <div className="incident-table-wrap">
                 <table className="incident-table">
@@ -851,7 +832,7 @@ export default function App() {
                 ))}
               </div>
               <form className="assistant-composer" onSubmit={event => { event.preventDefault(); askAssistant(); }}>
-                <input value={assistantInput} onChange={event => setAssistantInput(event.target.value)} placeholder="Ask about cells, anomalies, models, RCA…" />
+                <input value={assistantInput} onChange={event => setAssistantInput(event.target.value)} placeholder="Ask about cells, anomalies, models, RCAâ€¦" />
                 <button className="primary" type="submit" disabled={!assistantInput.trim()}><Send size={15} /> Send</button>
               </form>
               <div className="assistant-disclaimer">Answers are derived from the available dataset and configured rules. They are not verified network diagnoses.</div>
@@ -861,65 +842,14 @@ export default function App() {
           {tab === "KPI Correlation" && <>
             <Panel title="LTE KPI correlation explorer" subtitle="Pearson correlation across historical numeric KPI measurements">
               {correlationError && <div className="error"><AlertTriangle size={16}/>{correlationError}</div>}
-              {!correlationData && !correlationError && <Empty>Loading KPI correlations…</Empty>}
+              {!correlationData && !correlationError && <Empty>Loading KPI correlationsâ€¦</Empty>}
               {correlationData && <>
                 <div className="notice"><BarChart3 size={15}/><span>Correlation describes association, not causation. Values are calculated from the historical training dataset.</span></div>
-                <div className="correlation-legend"><span>−1 strong negative</span><span>0 no linear relationship</span><span>+1 strong positive</span></div>
+                <div className="correlation-legend"><span>âˆ’1 strong negative</span><span>0 no linear relationship</span><span>+1 strong positive</span></div>
                 <div className="correlation-scroll"><table className="correlation-table"><thead><tr><th>KPI</th>{correlationData.features.map(feature => <th key={feature}>{feature}</th>)}</tr></thead><tbody>
                   {correlationData.matrix.map(row => <tr key={row.feature}><th>{row.feature}</th>{row.values.map((value,index) => <td key={index} title={`${row.feature} / ${correlationData.features[index]}: ${Number(value).toFixed(3)}`} style={{background: correlationColor(Number(value)), color: Math.abs(Number(value)) > .55 ? "#fff" : "var(--ui-text)"}}>{Number(value).toFixed(2)}</td>)}</tr>)}
                 </tbody></table></div>
-                <p className="muted">Pearson coefficients range from −1 to +1. A strong relationship does not establish that one KPI causes another.</p>
-              </>}
-            </Panel>
-          </>}
-
-          {tab === "SHAP Explainability" && <>
-            <Panel title="SHAP prediction workbench" subtitle="Understand why the model classified a historical LTE measurement — with feature values and signed contributions">
-              <div className="shap-controls shap-toolbar">
-                <label>Training row index <input type="number" min="0" max={correlationData?.row_count ? correlationData.row_count - 1 : 36903} value={shapRow} onChange={e => setShapRow(e.target.value)} /></label>
-                <button className="primary" onClick={loadShapExplanation} disabled={shapLoading || shapRow === "" || Number(shapRow) < 0}>{shapLoading ? "Calculating explanation…" : <><BrainCircuit size={15}/> Explain prediction</>}</button>
-                {shapData && <button className="secondary" onClick={() => copyText([`TelecomOps AI — SHAP explanation`,`Training row: ${shapData.row_index}`,`Prediction: ${shapData.prediction_label}`,`Unusual probability: ${pct(shapData.unusual_probability * 100)}`,`Actual label: ${shapData.actual_label}`,"",...shapData.contributions.map(x => `${x.feature}: value=${Number(x.value).toFixed(4)}, SHAP=${Number(x.shap_value).toFixed(4)}`)].join("\n"))}><Copy size={14}/> Copy explanation</button>}
-              </div>
-              <div className="notice"><BrainCircuit size={15}/><span>SHAP describes how the model's features influence its unusual-class output. It is model evidence, not proof of network root cause.</span></div>
-              {shapError && <div className="error"><AlertTriangle size={16}/>{shapError}</div>}
-              {!shapData && !shapError && <div className="shap-empty"><div className="shap-empty-icon"><Sparkles size={22}/></div><b>Ready to explain a prediction</b><span>Choose a training row and select “Explain prediction” to inspect its model output and KPI contributions.</span></div>}
-              {shapData && <>
-                <div className="shap-kpi-grid">
-                  <article className="shap-stat"><span>Model classification</span><strong className={shapData.prediction === 1 ? "is-unusual" : "is-normal"}>{shapData.prediction_label}</strong><small>Training row #{shapData.row_index}</small></article>
-                  <article className="shap-stat"><span>Unusual-class probability</span><strong>{pct(shapData.unusual_probability * 100)}</strong><div className="shap-prob-track"><i style={{width:`${Math.max(0,Math.min(100,shapData.unusual_probability * 100))}%`}}/></div></article>
-                  <article className="shap-stat"><span>Actual dataset label</span><strong>{shapData.actual_label === null ? "Unavailable" : shapData.actual_label === 1 ? "Unusual" : "Normal"}</strong><small>{shapData.actual_label === null ? "No ground-truth label" : shapData.actual_label === shapData.prediction ? "Prediction matches label" : "Prediction differs from label"}</small></article>
-                  <article className="shap-stat"><span>Features explained</span><strong>{shapData.contributions.length}</strong><small>Historical KPI inputs</small></article>
-                </div>
-                <div className="shap-analysis-grid">
-                  <section className="shap-visual-card">
-                    <div className="shap-section-head"><div><h4>Feature contribution analysis</h4><p>Positive values push towards unusual; negative values push away</p></div><div className="shap-legend"><span className="positive-dot"/> Towards unusual <span className="negative-dot"/> Away from unusual</div></div>
-                    <div className="shap-diverging-chart">
-                      {shapData.contributions.map(item => {
-                        const max = shapData.max_abs_shap || 1;
-                        const width = Math.max(1.5, Math.min(100, Math.abs(Number(item.shap_value)) / max * 100));
-                        const positive = Number(item.shap_value) >= 0;
-                        return <div className="shap-diverging-row" key={item.feature}>
-                          <div className="shap-feature-name" title={item.feature}>{item.feature}</div>
-                          <div className="shap-axis-track"><div className={`shap-bar-half ${positive ? "right" : "left"}`}><i className={positive ? "positive" : "negative"} style={{width:`${width}%`}}/></div><span className="shap-zero-line"/></div>
-                          <strong className={`shap-number ${positive ? "positive-text" : "negative-text"}`}>{positive ? "+" : ""}{Number(item.shap_value).toFixed(4)}</strong>
-                        </div>;
-                      })}
-                    </div>
-                  </section>
-                  <section className="shap-visual-card shap-insights-card">
-                    <div className="shap-section-head"><div><h4>Model interpretation</h4><p>Automatically summarized from returned SHAP values</p></div><Sparkles size={18}/></div>
-                    {(() => { const ranked = [...shapData.contributions].sort((a,b) => Math.abs(b.shap_value)-Math.abs(a.shap_value)); const top = ranked[0]; const toward = ranked.filter(x => x.shap_value > 0).length; const away = ranked.filter(x => x.shap_value < 0).length; return <>
-                      <div className="shap-lead-insight"><span>Strongest contributing feature</span><b>{top?.feature || "—"}</b><strong className={top?.shap_value >= 0 ? "positive-text" : "negative-text"}>{top?.shap_value > 0 ? "+" : ""}{Number(top?.shap_value || 0).toFixed(4)}</strong></div>
-                      <p className="shap-insight-copy">For this record, <b>{top?.feature || "the available KPIs"}</b> has the largest absolute SHAP contribution and pushes the model {top?.shap_value >= 0 ? "towards" : "away from"} the unusual class.</p>
-                      <div className="shap-direction-counts"><span><i className="positive-dot"/> {toward} features towards unusual</span><span><i className="negative-dot"/> {away} features away from unusual</span></div>
-                      <div className="shap-top-list"><b>Top contributing KPIs</b>{ranked.slice(0,3).map((item,index)=><div key={item.feature}><span>{index+1}. {item.feature}</span><strong className={item.shap_value >= 0 ? "positive-text" : "negative-text"}>{item.shap_value > 0 ? "+" : ""}{Number(item.shap_value).toFixed(4)}</strong></div>)}</div>
-                    </>; })()}
-                  </section>
-                </div>
-                <section className="shap-visual-card shap-values-card"><div className="shap-section-head"><div><h4>Historical KPI values</h4><p>Input values for the selected training row, shown alongside their SHAP impact</p></div></div>
-                  <div className="shap-values-table-wrap"><table className="shap-values-table"><thead><tr><th>KPI feature</th><th>Observed value</th><th>SHAP contribution</th><th>Direction</th></tr></thead><tbody>{shapData.contributions.map(item=><tr key={item.feature}><td>{item.feature}</td><td>{Number(item.value).toLocaleString("en-IN",{maximumFractionDigits:4})}</td><td className={item.shap_value >= 0 ? "positive-text" : "negative-text"}>{item.shap_value > 0 ? "+" : ""}{Number(item.shap_value).toFixed(4)}</td><td><span className={`shap-direction-pill ${item.shap_value >= 0 ? "toward" : "away"}`}>{item.shap_value >= 0 ? "Towards unusual" : "Away from unusual"}</span></td></tr>)}</tbody></table></div>
-                </section>
-                <div className="shap-footnote"><ShieldCheck size={16}/><span><b>Interpretation guardrail:</b> SHAP explains the model's behaviour for this observation. A high contribution from a KPI does not establish congestion, service impact, or root cause. Validate with network counters, alarms, logs and operational context.</span></div>
+                <p className="muted">Pearson coefficients range from âˆ’1 to +1. A strong relationship does not establish that one KPI causes another.</p>
               </>}
             </Panel>
           </>}
@@ -941,7 +871,7 @@ export default function App() {
               </div>
               <div className="report-section">
                 <h4>2. Highest historical unusual-event rates</h4>
-                <ol>{(incidents?.ranked_cells || []).slice(0, 5).map(cell => <li key={cell.cell}><b>{cell.cell}</b> — {pct(cell.unusual_percentage)} ({fmt(cell.unusual_records)} unusual records out of {fmt(cell.total_records)}).</li>)}</ol>
+                <ol>{(incidents?.ranked_cells || []).slice(0, 5).map(cell => <li key={cell.cell}><b>{cell.cell}</b> â€” {pct(cell.unusual_percentage)} ({fmt(cell.unusual_records)} unusual records out of {fmt(cell.total_records)}).</li>)}</ol>
               </div>
               <div className="report-section">
                 <h4>3. Model assessment</h4>
@@ -974,7 +904,7 @@ export default function App() {
           </>}
         </div>
 
-        <footer>TelecomOps AI <span>•</span> LTE anomaly detection portfolio MVP <span>•</span> Historical research data, not live telemetry</footer>
+        <footer>TelecomOps AI <span>â€¢</span> LTE anomaly detection portfolio MVP <span>â€¢</span> Historical research data, not live telemetry</footer>
       </main>
       {toast && <div className="app-toast"><CheckCircle2 size={16} />{toast}</div>}
     </div>
@@ -996,3 +926,5 @@ function CellBars({ cells }) {
     </div>
   );
 }
+
+
