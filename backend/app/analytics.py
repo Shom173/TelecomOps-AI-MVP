@@ -44,27 +44,47 @@ def get_kpi_correlations():
     }
 
 
+
 @router.get("/shap")
 def explain_training_row(row_index: int = Query(0, ge=0)):
-    df = load_data()
-    if row_index >= len(df):
-        raise HTTPException(status_code=400, detail=f"row_index must be between 0 and {len(df)-1}")
+    import gc
+
     if not MODEL_PATH.exists():
-        raise HTTPException(status_code=500, detail=f"Model artifact not found: {MODEL_PATH}")
+        raise HTTPException(status_code=500, detail="Model artifact not found.")
 
     try:
+        # Read only the requested record instead of loading all 36,904 rows.
+        sample_df = pd.read_csv(
+            DATA_PATH,
+            sep=";",
+            usecols=FEATURES + ["Unusual"],
+            skiprows=range(1, row_index + 1),
+            nrows=1
+        )
+
+        if sample_df.empty:
+            raise HTTPException(status_code=400, detail="Invalid row index.")
+
+        sample = sample_df[FEATURES].astype(float)
+
         import shap
         model = joblib.load(MODEL_PATH)
-        # The project artifact is expected to be the trained RandomForestClassifier.
+
+        # Explain one record without creating a large background dataset.
         explainer = shap.TreeExplainer(model)
-        sample = df.loc[[row_index], FEATURES].astype(float)
-        raw_values = explainer.shap_values(sample)
+        raw_values = explainer.shap_values(
+            sample,
+            approximate=True,
+            check_additivity=False
+        )
+
         if isinstance(raw_values, list):
-            values = np.asarray(raw_values[1 if len(raw_values) > 1 else 0]).reshape(-1)
+            values = np.asarray(
+                raw_values[1 if len(raw_values) > 1 else 0]
+            ).reshape(-1)
         else:
             arr = np.asarray(raw_values)
             if arr.ndim == 3:
-                # SHAP versions may return (rows, features, classes).
                 values = arr[0, :, 1 if arr.shape[2] > 1 else 0]
             elif arr.ndim == 2:
                 values = arr[0]
@@ -74,30 +94,54 @@ def explain_training_row(row_index: int = Query(0, ge=0)):
         probabilities = model.predict_proba(sample)[0]
         classes = list(model.classes_)
         unusual_index = classes.index(1) if 1 in classes else int(np.argmax(probabilities))
-        probability = float(probabilities[unusual_index])
+
         prediction = int(model.predict(sample)[0])
-        actual = int(df.iloc[row_index]["Unusual"]) if "Unusual" in df.columns else None
 
         contributions = [
-            {"feature": feature, "value": float(sample.iloc[0][feature]), "shap_value": float(value)}
+            {
+                "feature": feature,
+                "value": float(sample.iloc[0][feature]),
+                "shap_value": float(value)
+            }
             for feature, value in zip(FEATURES, values)
         ]
-        contributions.sort(key=lambda item: abs(item["shap_value"]), reverse=True)
-        max_abs = max((abs(item["shap_value"]) for item in contributions), default=1.0) or 1.0
-        return {
+
+        contributions.sort(
+            key=lambda item: abs(item["shap_value"]),
+            reverse=True
+        )
+
+        max_abs = max(
+            (abs(item["shap_value"]) for item in contributions),
+            default=1.0
+        ) or 1.0
+
+        result = {
             "row_index": row_index,
             "prediction": prediction,
             "prediction_label": "Unusual" if prediction == 1 else "Normal",
-            "unusual_probability": probability,
-            "actual_label": actual,
+            "unusual_probability": float(probabilities[unusual_index]),
+            "actual_label": int(sample_df.iloc[0]["Unusual"]),
             "contributions": contributions,
             "max_abs_shap": float(max_abs),
-            "explanation": "Positive contributions push the model output towards the unusual class; negative contributions push it away."
+            "explanation": (
+                "Approximate SHAP contributions for one historical LTE record. "
+                "Positive values push towards the unusual class; negative values "
+                "push away from it."
+            )
         }
+
+        del explainer, model, sample, sample_df
+        gc.collect()
+        return result
+
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Unable to calculate SHAP explanation: {exc}")
-
+        gc.collect()
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unable to calculate SHAP explanation: {exc}"
+        )
 
 
